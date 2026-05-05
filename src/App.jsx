@@ -30,6 +30,8 @@ import AgreementDetail from './components/dashboard/agreements/AgreementDetail';
 import ChartOfAccounts from './components/dashboard/accounting/ChartOfAccounts';
 import Messages from './components/dashboard/Messages';
 import Profile from './components/dashboard/Profile';
+import CategoriesTypes from './components/dashboard/CategoriesTypes';
+import SettingsLayout from './components/dashboard/SettingsLayout';
 
 function MainLayout() {
   return (
@@ -83,12 +85,17 @@ function AppRoutes() {
           <Route index element={<DashboardOverview role="admin" />} />
           <Route path="properties" element={<PropertiesList role="admin" />} />
           <Route path="properties/new" element={<PropertyForm />} />
+          <Route path="properties/:id/edit" element={<PropertyForm />} />
+          <Route path="categories" element={<CategoriesTypes />} />
           <Route path="agreements" element={<Agreements role="admin" />} />
           <Route path="agreements/new" element={<AgreementForm />} />
           <Route path="agreements/:id" element={<AgreementDetail role="admin" />} />
           <Route path="accounting" element={<ChartOfAccounts />} />
           <Route path="messages" element={<Messages role="admin" />} />
-          <Route path="profile" element={<Profile role="admin" />} />
+          <Route path="settings" element={<SettingsLayout role="admin" />}>
+            <Route index element={<Profile role="admin" />} />
+            <Route path="categories" element={<CategoriesTypes />} />
+          </Route>
         </Route>
       </Route>
 
@@ -98,12 +105,15 @@ function AppRoutes() {
           <Route index element={<DashboardOverview role="user" />} />
           <Route path="properties" element={<PropertiesList role="user" />} />
           <Route path="properties/new" element={<PropertyForm />} />
+          <Route path="properties/:id/edit" element={<PropertyForm />} />
           <Route path="agreements" element={<Agreements role="user" />} />
           <Route path="agreements/new" element={<AgreementForm />} />
           <Route path="agreements/:id" element={<AgreementDetail role="user" />} />
           <Route path="accounting" element={<ChartOfAccounts />} />
           <Route path="messages" element={<Messages role="user" />} />
-          <Route path="profile" element={<Profile role="user" />} />
+          <Route path="settings" element={<SettingsLayout role="user" />}>
+            <Route index element={<Profile role="user" />} />
+          </Route>
         </Route>
       </Route>
     </Routes>

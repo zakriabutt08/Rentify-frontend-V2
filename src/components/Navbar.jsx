@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Home, Info, Phone, Building } from 'lucide-react';
+import { Menu, X, Home, Info, Phone, Building, LayoutDashboard } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const { user } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -59,12 +61,21 @@ export default function Navbar() {
               })}
             </div>
             <div className="flex items-center space-x-4 border-l border-slate-200 lg:border-slate-400/30 pl-6">
-              <Link to="/login" className={`text-sm font-medium transition-colors hover:text-primary-600 ${isSolid ? 'text-slate-600' : 'text-slate-600 lg:text-slate-100 lg:hover:text-white'}`}>
-                Login
-              </Link>
-              <Link to="/register" className={`${isSolid ? 'btn-primary' : 'btn-primary lg:bg-white lg:text-primary-600 lg:hover:bg-slate-50'}`}>
-                Register
-              </Link>
+              {user ? (
+                <Link to="/dashboard" className="btn-primary flex items-center gap-2">
+                  <LayoutDashboard className="w-4 h-4" />
+                  Dashboard
+                </Link>
+              ) : (
+                <>
+                  <Link to="/login" className={`text-sm font-medium transition-colors hover:text-primary-600 ${isSolid ? 'text-slate-600' : 'text-slate-600 lg:text-slate-100 lg:hover:text-white'}`}>
+                    Login
+                  </Link>
+                  <Link to="/register" className={`${isSolid ? 'btn-primary' : 'btn-primary lg:bg-white lg:text-primary-600 lg:hover:bg-slate-50'}`}>
+                    Register
+                  </Link>
+                </>
+              )}
             </div>
           </div>
 
@@ -101,12 +112,21 @@ export default function Navbar() {
               );
             })}
             <div className="mt-6 pt-6 border-t border-slate-100 flex flex-col space-y-3 px-3">
-              <Link to="/login" onClick={() => setIsMobileMenuOpen(false)} className="w-full py-2.5 text-center font-medium text-slate-700 hover:text-primary-600 border border-slate-200 rounded-lg">
-                Login
-              </Link>
-              <Link to="/register" onClick={() => setIsMobileMenuOpen(false)} className="btn-primary w-full text-center">
-                Register
-              </Link>
+              {user ? (
+                <Link to="/dashboard" onClick={() => setIsMobileMenuOpen(false)} className="btn-primary w-full text-center flex items-center justify-center gap-2">
+                  <LayoutDashboard className="w-4 h-4" />
+                  Dashboard
+                </Link>
+              ) : (
+                <>
+                  <Link to="/login" onClick={() => setIsMobileMenuOpen(false)} className="w-full py-2.5 text-center font-medium text-slate-700 hover:text-primary-600 border border-slate-200 rounded-lg">
+                    Login
+                  </Link>
+                  <Link to="/register" onClick={() => setIsMobileMenuOpen(false)} className="btn-primary w-full text-center">
+                    Register
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>

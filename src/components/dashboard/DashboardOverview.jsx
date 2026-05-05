@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import DashboardCard from '../ui/DashboardCard';
 
 export default function DashboardOverview({ role }) {
+  const basePath = role === 'admin' ? '/admin-dashboard' : '/user-dashboard';
+
   // Admin Mock Data
   const adminStats = [
     { title: 'Total Properties', value: '1,245', change: '+12.5%', icon: <Building className="w-6 h-6" />, color: 'bg-blue-100 text-blue-600' },
@@ -47,7 +49,7 @@ export default function DashboardOverview({ role }) {
         {/* Quick Actions */}
         {role === 'admin' ? (
           <Link 
-            to="/dashboard/properties/new" 
+            to={`${basePath}/properties/new`} 
             className="hidden sm:flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition-colors shadow-sm"
           >
             <Plus className="w-5 h-5" />
@@ -55,7 +57,7 @@ export default function DashboardOverview({ role }) {
           </Link>
         ) : (
           <Link 
-            to="/dashboard/properties" 
+            to={`${basePath}/properties`} 
             className="hidden sm:flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition-colors shadow-sm"
           >
             <ArrowUpRight className="w-5 h-5" />
@@ -111,7 +113,7 @@ export default function DashboardOverview({ role }) {
                   <MapPin className="w-4 h-4 mr-1" />
                   <span className="text-sm">Austin, TX</span>
                 </div>
-                <Link to="/dashboard/properties" className="px-5 py-2.5 bg-white text-slate-900 font-semibold rounded-lg hover:bg-slate-50 transition-colors inline-block text-sm">
+                <Link to={`${basePath}/properties`} className="px-5 py-2.5 bg-white text-slate-900 font-semibold rounded-lg hover:bg-slate-50 transition-colors inline-block text-sm">
                   View Details
                 </Link>
               </div>
