@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, 
@@ -13,11 +12,13 @@ import {
   Heart,
   MessageSquare,
   Wallet,
-  Tag
+  Tag,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
-export default function Sidebar({ role, isOpen, setIsOpen }) {
+export default function Sidebar({ role, isOpen, setIsOpen, isCollapsed = false, setIsCollapsed }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { logout } = useAuth();
@@ -63,49 +64,50 @@ export default function Sidebar({ role, isOpen, setIsOpen }) {
 
       {/* Sidebar sidebar */}
       <aside 
-        className={`fixed top-0 left-0 z-50 h-screen w-64 bg-white border-r border-slate-200 transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+        className={`fixed top-0 left-0 z-50 h-screen bg-white border-r border-slate-200 transition-all duration-300 ease-in-out lg:translate-x-0 ${
+          isCollapsed ? 'w-20' : 'w-64'
+        } ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         } flex flex-col`}
       >
         {/* Sidebar Header */}
-        <div className="h-16 flex items-center justify-between px-6 border-b border-slate-100">
-          <Link to="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center text-white font-bold text-lg shadow-sm">
-              R
-            </div>
-            <span className="font-bold text-xl tracking-tight text-slate-900">
-              Rentify
-            </span>
-          </Link>
+        <div className={`h-16 flex items-center border-b border-slate-100 transition-all duration-300 ${
+          isCollapsed ? 'px-2 justify-center' : 'px-6 justify-between'
+        }`}>
+          {isCollapsed ? (
+            <button 
+              onClick={() => setIsCollapsed(false)}
+              className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors flex-shrink-0"
+              title="Expand Sidebar"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          ) : (
+            <>
+              <Link to="/" className="flex items-center gap-2 flex-shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center text-white font-bold text-lg shadow-sm">
+                  R
+                </div>
+                <span className="font-bold text-xl tracking-tight text-slate-900">
+                  Rentify
+                </span>
+              </Link>
+              <button 
+                onClick={() => setIsCollapsed(true)}
+                className="hidden lg:flex p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors flex-shrink-0 ml-auto"
+                title="Collapse Sidebar"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+            </>
+          )}
+          
           <button 
-            className="lg:hidden text-slate-500 hover:text-slate-700"
+            className="lg:hidden text-slate-500 hover:text-slate-700 flex-shrink-0"
             onClick={() => setIsOpen(false)}
           >
             <X className="w-5 h-5" />
           </button>
-        </div>
-
-        {/* User Role Badge */}
-        <div className="px-6 py-4 border-b border-slate-50 bg-slate-50/50">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-slate-200 overflow-hidden flex-shrink-0">
-              <img 
-                src={role === 'admin' ? "https://ui-avatars.com/api/?name=Admin+User&background=0D8ABC&color=fff" : "https://ui-avatars.com/api/?name=John+Doe&background=10B981&color=fff"} 
-                alt="Avatar" 
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-sm font-bold text-slate-900 line-clamp-1">
-                {role === 'admin' ? 'System Admin' : 'John Doe'}
-              </span>
-              <span className={`text-xs font-medium px-2 py-0.5 rounded-full mt-1 w-max ${
-                role === 'admin' ? 'bg-indigo-100 text-indigo-700' : 'bg-emerald-100 text-emerald-700'
-              }`}>
-                {role.toUpperCase()}
-              </span>
-            </div>
-          </div>
         </div>
 
         {/* Navigation Links */}
@@ -117,16 +119,19 @@ export default function Sidebar({ role, isOpen, setIsOpen }) {
                 key={link.name}
                 to={link.path}
                 onClick={() => setIsOpen(false)}
-                className={`flex items-center px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                title={isCollapsed ? link.name : undefined}
+                className={`flex items-center py-2.5 rounded-xl text-sm font-medium transition-all duration-300 ${
+                  isCollapsed ? 'px-0 justify-center' : 'px-3'
+                } ${
                   isActive 
                     ? 'bg-primary-50 text-primary-700' 
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
-                <div className={`mr-3 ${isActive ? 'text-primary-600' : 'text-slate-400'}`}>
+                <div className={`${isCollapsed ? '' : 'mr-3'} ${isActive ? 'text-primary-600' : 'text-slate-400'} flex-shrink-0`}>
                   {link.icon}
                 </div>
-                {link.name}
+                {!isCollapsed && <span>{link.name}</span>}
               </Link>
             );
           })}
@@ -137,21 +142,27 @@ export default function Sidebar({ role, isOpen, setIsOpen }) {
           <Link
             to={settingsPath}
             onClick={() => setIsOpen(false)}
-            className={`flex items-center px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+            title={isCollapsed ? "Settings" : undefined}
+            className={`flex items-center py-2.5 rounded-xl text-sm font-medium transition-all duration-300 ${
+              isCollapsed ? 'px-0 justify-center' : 'px-3'
+            } ${
               isSettingsActive
                 ? 'bg-primary-50 text-primary-700' 
                 : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
             }`}
           >
-            <Settings className={`w-5 h-5 mr-3 ${isSettingsActive ? 'text-primary-600' : 'text-slate-400'}`} />
-            Settings
+            <Settings className={`w-5 h-5 ${isCollapsed ? '' : 'mr-3'} ${isSettingsActive ? 'text-primary-600' : 'text-slate-400'} flex-shrink-0`} />
+            {!isCollapsed && <span>Settings</span>}
           </Link>
           <button
             onClick={handleLogout}
-            className="w-full flex items-center px-3 py-2.5 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
+            title={isCollapsed ? "Logout" : undefined}
+            className={`w-full flex items-center py-2.5 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-all duration-300 ${
+              isCollapsed ? 'px-0 justify-center' : 'px-3'
+            }`}
           >
-            <LogOut className="w-5 h-5 mr-3 text-red-500" />
-            Logout
+            <LogOut className={`w-5 h-5 ${isCollapsed ? '' : 'mr-3'} text-red-500 flex-shrink-0`} />
+            {!isCollapsed && <span>Logout</span>}
           </button>
         </div>
       </aside>

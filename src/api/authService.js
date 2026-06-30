@@ -28,6 +28,11 @@ export const authService = {
 
   verifyOtp: async (data) => {
     const response = await api.post('verify-otp/', data);
+    const tokens = response.data?.tokens;
+    if (tokens?.access) {
+      localStorage.setItem('access', tokens.access);
+      if (tokens?.refresh) localStorage.setItem('refresh', tokens.refresh);
+    }
     return response.data;
   },
 
@@ -53,16 +58,31 @@ export const authService = {
 
   getProfile: async () => {
     const response = await api.get('profile');
-    return response.data;
+    return response.data?.data || response.data;
   },
 
   updateProfile: async (data) => {
     const response = await api.patch('update-profile', data);
-    return response.data;
+    return response.data?.data || response.data;
   },
 
   changePassword: async (data) => {
     const response = await api.post('change-password', data);
+    return response.data;
+  },
+
+  getUsers: async () => {
+    const response = await api.get('users/');
+    return response.data?.data || response.data;
+  },
+
+  updateUserRole: async (userId, data) => {
+    const response = await api.patch(`users/${userId}/`, data);
+    return response.data?.data || response.data;
+  },
+
+  deleteUser: async (userId) => {
+    const response = await api.delete(`users/${userId}/`);
     return response.data;
   },
 

@@ -32,6 +32,7 @@ import Messages from './components/dashboard/Messages';
 import Profile from './components/dashboard/Profile';
 import CategoriesTypes from './components/dashboard/CategoriesTypes';
 import SettingsLayout from './components/dashboard/SettingsLayout';
+import UsersList from './components/dashboard/UsersList';
 
 function MainLayout() {
   return (
@@ -86,6 +87,7 @@ function AppRoutes() {
           <Route path="properties" element={<PropertiesList role="admin" />} />
           <Route path="properties/new" element={<PropertyForm />} />
           <Route path="properties/:id/edit" element={<PropertyForm />} />
+          <Route path="users" element={<UsersList />} />
           <Route path="categories" element={<CategoriesTypes />} />
           <Route path="agreements" element={<Agreements role="admin" />} />
           <Route path="agreements/new" element={<AgreementForm />} />

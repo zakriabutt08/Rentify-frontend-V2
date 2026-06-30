@@ -12,6 +12,7 @@ import {
   AlertCircle,
   ArrowLeft,
   Tag,
+  SlidersHorizontal,
 } from 'lucide-react';
 import Input from '../ui/Input';
 import {
@@ -41,9 +42,13 @@ export default function PropertyForm() {
     price: '',
     rent_or_buy: 'rent',
     address: '',
+    city: 'Sialkot',
     status: 'active',
     property_category: '',
     property_type: '',
+    bedroom: '',
+    washroom: '',
+    area: '',
   });
 
   // Categories & Types
@@ -118,9 +123,13 @@ export default function PropertyForm() {
         price: property.price || '',
         rent_or_buy: property.rent_or_buy || 'rent',
         address: property.address || '',
+        city: property.city || 'Sialkot',
         status: property.status || 'active',
         property_category: property.property_category || '',
         property_type: property.property_type || '',
+        bedroom: property.bedroom !== null && property.bedroom !== undefined ? property.bedroom.toString() : '',
+        washroom: property.washroom !== null && property.washroom !== undefined ? property.washroom.toString() : '',
+        area: property.area !== null && property.area !== undefined ? property.area.toString() : '',
       });
 
       setExistingImages(property.images || []);
@@ -195,6 +204,7 @@ export default function PropertyForm() {
       payload.append('description', formData.description);
       payload.append('price', formData.price);
       payload.append('rent_or_buy', formData.rent_or_buy);
+      payload.append('city', formData.city);
       payload.append('address', formData.address);
       payload.append('status', formData.status);
 
@@ -203,6 +213,15 @@ export default function PropertyForm() {
       }
       if (formData.property_type) {
         payload.append('property_type', formData.property_type);
+      }
+      if (formData.bedroom) {
+        payload.append('bedroom', formData.bedroom);
+      }
+      if (formData.washroom) {
+        payload.append('washroom', formData.washroom);
+      }
+      if (formData.area) {
+        payload.append('area', formData.area);
       }
 
       // Attach new images
@@ -431,6 +450,43 @@ export default function PropertyForm() {
           </div>
         </div>
 
+        {/* Specifications & Measurements Section */}
+        <div className="p-6 sm:p-8 border-b border-slate-100">
+          <h3 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
+            <SlidersHorizontal className="w-5 h-5 text-indigo-600" />
+            Specifications & Measurements
+          </h3>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <Input
+              label="Bedrooms"
+              type="number"
+              min="0"
+              placeholder="e.g. 3"
+              value={formData.bedroom}
+              onChange={(e) => handleChange('bedroom', e.target.value)}
+            />
+
+            <Input
+              label="Washrooms"
+              type="number"
+              min="0"
+              placeholder="e.g. 2"
+              value={formData.washroom}
+              onChange={(e) => handleChange('washroom', e.target.value)}
+            />
+
+            <Input
+              label="Area (sqft)"
+              type="number"
+              min="0"
+              placeholder="e.g. 1500"
+              value={formData.area}
+              onChange={(e) => handleChange('area', e.target.value)}
+            />
+          </div>
+        </div>
+
         {/* Pricing & Location Section */}
         <div className="p-6 sm:p-8 border-b border-slate-100 bg-slate-50/50">
           <h3 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
@@ -438,13 +494,21 @@ export default function PropertyForm() {
             Pricing & Location
           </h3>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <Input
               label={`Price ${formData.rent_or_buy === 'rent' ? '(per month)' : ''}`}
               type="number"
               placeholder="5000"
               value={formData.price}
               onChange={(e) => handleChange('price', e.target.value)}
+              required
+            />
+
+            <Input
+              label="City"
+              placeholder="e.g. Sialkot"
+              value={formData.city}
+              onChange={(e) => handleChange('city', e.target.value)}
               required
             />
 

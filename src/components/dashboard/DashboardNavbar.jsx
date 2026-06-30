@@ -1,6 +1,16 @@
 import { Bell, Search, Menu } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { getImageUrl } from '../../utils/imageUrl';
 
 export default function DashboardNavbar({ role, setIsSidebarOpen }) {
+  const { user } = useAuth();
+
+  const avatarUrl = user?.avatar
+    ? getImageUrl(user.avatar)
+    : (role === 'admin'
+      ? "https://ui-avatars.com/api/?name=Admin+User&background=0D8ABC&color=fff"
+      : "https://ui-avatars.com/api/?name=John+Doe&background=10B981&color=fff");
+
   return (
     <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-30">
       
@@ -35,6 +45,22 @@ export default function DashboardNavbar({ role, setIsSidebarOpen }) {
           <Bell className="w-5 h-5" />
           <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
         </button>
+
+        {/* User Profile */}
+        <div className="flex items-center gap-3 border-l border-slate-200 pl-4 lg:pl-6">
+          <div className="w-9 h-9 rounded-full bg-slate-200 overflow-hidden flex-shrink-0">
+            <img 
+              src={avatarUrl} 
+              alt="Avatar" 
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <span className={`text-2xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full leading-none flex-shrink-0 ${
+            role === 'admin' ? 'bg-indigo-50 text-indigo-700 border border-indigo-100' : 'bg-emerald-50 text-emerald-700 border border-emerald-100'
+          }`}>
+            {role}
+          </span>
+        </div>
 
       </div>
     </header>

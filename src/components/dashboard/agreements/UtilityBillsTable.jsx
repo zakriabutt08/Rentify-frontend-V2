@@ -3,7 +3,7 @@ import { Eye, Plus, CheckCircle, Clock, XCircle, FileImage, CreditCard } from 'l
 import BillModal from './BillModal';
 import DashboardCard from '../../ui/DashboardCard';
 
-export default function UtilityBillsTable({ role, bills, onAddBill, onApproveBill, onRejectBill }) {
+export default function UtilityBillsTable({ role, bills, onAddBill, onApproveBill, onRejectBill, onUploadReceipt }) {
   const [modalMode, setModalMode] = useState(null); // 'add' or 'view'
   const [selectedBill, setSelectedBill] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -139,6 +139,8 @@ export default function UtilityBillsTable({ role, bills, onAddBill, onApproveBil
         onSubmit={handleSubmitAdd}
         onApprove={handleApprove}
         onReject={handleReject}
+        onUploadReceipt={onUploadReceipt}
+        role={role}
       />
     </>
   );
