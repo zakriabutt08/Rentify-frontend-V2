@@ -45,6 +45,7 @@ export default function PropertiesList({ role }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(null);
@@ -113,7 +114,11 @@ export default function PropertiesList({ role }) {
 
   const fetchProperties = useCallback(async () => {
     try {
-      setLoading(true);
+      if (role === "admin" && page > 1) {
+        setLoadingMore(true);
+      } else {
+        setLoading(true);
+      }
       setError(null);
 
       const params = {};
@@ -122,13 +127,17 @@ export default function PropertiesList({ role }) {
       if (filterType) params.filter_type = filterType;
       if (selectedCategory) params.category_id = selectedCategory;
       if (selectedType) params.type_id = selectedType;
+      if (role === "admin") params.page_size = 12;
       params.page = page;
 
       const res = await getProperties(params);
       const data = res.data;
 
       // DRF pagination: { count, next, previous, results }
-      setProperties(data.results || []);
+      const results = data.results || [];
+      setProperties((current) =>
+        role === "admin" && page > 1 ? [...current, ...results] : results
+      );
       setTotalCount(data.count || 0);
       setNextPage(data.next);
       setPrevPage(data.previous);
@@ -138,8 +147,9 @@ export default function PropertiesList({ role }) {
       setProperties([]);
     } finally {
       setLoading(false);
+      setLoadingMore(false);
     }
-  }, [debouncedSearch, typeFilter, filterType, selectedCategory, selectedType, page]);
+  }, [debouncedSearch, typeFilter, filterType, selectedCategory, selectedType, page, role]);
 
   useEffect(() => {
     fetchProperties();
@@ -174,8 +184,8 @@ export default function PropertiesList({ role }) {
     return null;
   };
 
-  // Page size (from backend GeneralPagination)
-  const pageSize = 10;
+  // Admin requests batches of 12 so each batch fills four rows of three cards.
+  const pageSize = role === "admin" ? 12 : 10;
   const totalPages = Math.ceil(totalCount / pageSize);
 
   return (
@@ -368,7 +378,7 @@ export default function PropertiesList({ role }) {
       {/* Content Grid */}
       {!loading && !error && properties.length > 0 && (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 ${role === "admin" ? "xl:grid-cols-3" : "xl:grid-cols-4"} gap-6`}>
             {properties.map((property) => {
               const imageUrl = getPropertyImage(property);
               return (
@@ -487,8 +497,25 @@ export default function PropertiesList({ role }) {
             })}
           </div>
 
-          {/* Pagination */}
-          {totalPages > 1 && (
+          {/* Admin loads more results in place; user list keeps numbered pagination. */}
+          {role === "admin" && nextPage && (
+            <div className="flex flex-col items-center gap-2 py-2">
+              <p className="text-sm text-slate-500">
+                Showing <span className="font-semibold text-slate-700">{properties.length}</span> of{" "}
+                <span className="font-semibold text-slate-700">{totalCount}</span> properties
+              </p>
+              <button
+                onClick={() => setPage((current) => current + 1)}
+                disabled={loadingMore}
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+              >
+                {loadingMore && <Loader2 className="w-4 h-4 animate-spin" />}
+                {loadingMore ? "Loading..." : "Load more"}
+              </button>
+            </div>
+          )}
+
+          {role === "user" && totalPages > 1 && (
             <div className="flex items-center justify-between bg-white px-4 py-3 rounded-xl shadow-sm border border-slate-200">
               <p className="text-sm text-slate-500">
                 Showing page{" "}

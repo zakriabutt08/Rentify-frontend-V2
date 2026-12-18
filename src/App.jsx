@@ -7,6 +7,7 @@ import FeaturedProperties from './components/FeaturedProperties';
 import Testimonials from './components/Testimonials';
 import Footer from './components/Footer';
 import PropertiesPage from './components/PropertiesPage';
+import PropertyDetails from './components/PropertyDetails';
 
 // Auth Components
 import Login from './pages/Login';
@@ -68,6 +69,7 @@ function AppRoutes() {
       <Route element={<MainLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/properties" element={<PropertiesPage />} />
+        <Route path="/properties/:id" element={<PropertyDetails />} />
       </Route>
       
       {/* Auth Routes */}

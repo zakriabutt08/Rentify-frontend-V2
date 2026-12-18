@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Search, MapPin, Bed, Bath, Square, Heart, SlidersHorizontal, ChevronDown, ImageOff, Loader2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { getProperties, getPropertyCategories, getPropertyTypes } from '../api/propertyService';
 import { getImageUrl } from '../utils/imageUrl';
 
@@ -58,27 +59,46 @@ export default function PropertiesPage() {
 
   // Load properties from the backend
   useEffect(() => {
+    let isCurrentRequest = true;
+
     const fetchPropertiesData = async () => {
       try {
         setLoading(true);
         setError(null);
-        
-        const params = {
-          type: purpose,
-        };
-        if (selectedCategory) params.category_id = selectedCategory;
-        if (selectedType) params.type_id = selectedType;
-        if (searchQuery) params.search = searchQuery;
-        
-        const res = await getProperties(params);
-        const data = res.data;
-        
-        setProperties(Array.isArray(data) ? data : data.results || []);
+
+        // The API paginates by default. Fetch every page so client-side filters
+        // (price, bedrooms, washrooms and location) work across all matches.
+        const allProperties = [];
+        let page = 1;
+        let hasNextPage = true;
+
+        while (hasNextPage) {
+          const res = await getProperties({
+            type: purpose,
+            ...(selectedCategory ? { category_id: selectedCategory } : {}),
+            ...(selectedType ? { type_id: selectedType } : {}),
+            ...(searchQuery ? { search: searchQuery } : {}),
+            page_size: 100,
+            page,
+          });
+          const data = res.data;
+
+          if (Array.isArray(data)) {
+            allProperties.push(...data);
+            hasNextPage = false;
+          } else {
+            allProperties.push(...(data.results || []));
+            hasNextPage = Boolean(data.next);
+            page += 1;
+          }
+        }
+
+        if (isCurrentRequest) setProperties(allProperties);
       } catch (err) {
         console.error("Failed to fetch properties:", err);
-        setError("Failed to load properties. Please try again.");
+        if (isCurrentRequest) setError("Failed to load properties. Please try again.");
       } finally {
-        setLoading(false);
+        if (isCurrentRequest) setLoading(false);
       }
     };
 
@@ -86,7 +106,10 @@ export default function PropertiesPage() {
       fetchPropertiesData();
     }, 300);
 
-    return () => clearTimeout(delayDebounce);
+    return () => {
+      isCurrentRequest = false;
+      clearTimeout(delayDebounce);
+    };
   }, [purpose, selectedCategory, selectedType, searchQuery]);
 
   // Filter types based on selected category (for dropdown display)
@@ -114,14 +137,14 @@ export default function PropertiesPage() {
       
       // Bedrooms filter
       if (filters.bedrooms !== "Any") {
-        const beds = property.bedroom || 0;
+        const beds = Number(property.bedroom) || 0;
         if (filters.bedrooms === "4+" && beds < 4) return false;
         if (filters.bedrooms !== "4+" && beds !== parseInt(filters.bedrooms)) return false;
       }
 
       // Washrooms filter
       if (filters.washrooms !== "Any") {
-        const baths = property.washroom || 0;
+        const baths = Number(property.washroom) || 0;
         if (filters.washrooms === "4+" && baths < 4) return false;
         if (filters.washrooms !== "4+" && baths !== parseInt(filters.washrooms)) return false;
       }
@@ -497,9 +520,9 @@ export default function PropertiesPage() {
                               property.status === 'active' ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-amber-50 text-amber-700 border border-amber-100'
                             }`}>{property.status || 'Active'}</span>
                           </div>
-                          <button className="text-sm font-bold text-primary-600 hover:text-primary-700 hover:underline">
+                          <Link to={`/properties/${property.id}`} className="text-sm font-bold text-primary-600 hover:text-primary-700 hover:underline">
                             View Details
-                          </button>
+                          </Link>
                         </div>
                       </div>
                     </div>
